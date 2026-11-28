@@ -3,7 +3,7 @@
   "displayName": "Hydrav Language",
   "description": "Syntax highlighting, snippets, bracket folding and file icons for Hydrav (.hv)",
   "version": "0.2.0",
-  "publisher": "Binyam",
+  "publisher": "HydraV-70",
   "license": "MIT",
   "icon": "icons/logo.png",
   "engines": { "vscode": "^1.87.0" },
