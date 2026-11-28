@@ -1,0 +1,8 @@
+{
+  "allow": {
+    "python": ["numpy", "pandas", "math", "json", "statistics"],
+    "js": ["lodash"],
+    "rust": ["regex", "serial"]
+  },
+  "limits": { "call_timeout_ms": 8000 }
+}

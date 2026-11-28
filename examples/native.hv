@@ -1,0 +1,3 @@
+use rust(regex)
+show call regex.is_match(text(^[A-Z]{3}-[0-9]{4}$), text(ETH-2026))
+show call regex.replace(text(\s+), text(a   b    c), text( ))

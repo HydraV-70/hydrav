@@ -1,0 +1,148 @@
+{
+  "name": "Hydrav",
+  "scopeName": "source.hydrav",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#literals" },
+    { "include": "#declarations" },
+    { "include": "#calls" },
+    { "include": "#variables" },
+    { "include": "#constructors" },
+    { "include": "#control" },
+    { "include": "#operators" },
+    { "include": "#keywords" },
+    { "include": "#invalid" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.hydrav", "match": "//.*$" }
+      ]
+    },
+    "literals": {
+      "patterns": [
+        {
+          "match": "\\b(numb)\\s*(\\()\\s*([+-]?[0-9]+(?:\\.[0-9]+)?)\\s*(\\))",
+          "captures": {
+            "1": { "name": "support.type.hydrav" },
+            "2": { "name": "punctuation.definition.parameters.begin.hydrav" },
+            "3": { "name": "constant.numeric.hydrav" },
+            "4": { "name": "punctuation.definition.parameters.end.hydrav" }
+          }
+        },
+        { "name": "constant.language.boolean.true.hydrav", "match": "\\btru\\(y\\)" },
+        { "name": "constant.language.boolean.false.hydrav", "match": "\\bfal\\(n\\)" },
+        { "name": "constant.language.null.hydrav", "match": "\\bnul\\(\\)" },
+        {
+          "name": "string.unquoted.hydrav",
+          "begin": "\\b(text|script)\\s*(\\()",
+          "beginCaptures": {
+            "1": { "name": "support.type.hydrav" },
+            "2": { "name": "punctuation.definition.string.begin.hydrav" }
+          },
+          "end": "\\)",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.hydrav" } },
+          "patterns": [
+            { "name": "constant.character.escape.hydrav", "match": "\\\\[ntr\\\\()]" }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(make)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.control.hydrav" },
+            "2": { "name": "entity.name.function.hydrav" }
+          }
+        },
+        {
+          "match": "\\b(use)\\s+(python|js|node|rust|script)\\s*(\\()\\s*([^)]*?)\\s*(\\))(?:\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+          "captures": {
+            "1": { "name": "keyword.other.hydrav" },
+            "2": { "name": "support.type.hydrav" },
+            "3": { "name": "punctuation.definition.parameters.begin.hydrav" },
+            "4": { "name": "entity.name.namespace.hydrav" },
+            "5": { "name": "punctuation.definition.parameters.end.hydrav" },
+            "6": { "name": "keyword.other.hydrav" },
+            "7": { "name": "variable.other.constant.hydrav" }
+          }
+        },
+        {
+          "match": "\\b(use)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.hydrav" },
+            "2": { "name": "entity.name.namespace.hydrav" }
+          }
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "\\b(call)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)",
+          "captures": {
+            "1": { "name": "keyword.other.hydrav" },
+            "2": { "name": "entity.name.function.hydrav" }
+          }
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "match": "\\b(let)\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\))",
+          "captures": {
+            "1": { "name": "support.function.hydrav" },
+            "2": { "name": "punctuation.definition.parameters.begin.hydrav" },
+            "3": { "name": "variable.other.hydrav" },
+            "4": { "name": "punctuation.definition.parameters.end.hydrav" }
+          }
+        }
+      ]
+    },
+    "constructors": {
+      "patterns": [
+        {
+          "match": "\\b(list|map)\\s*(\\()",
+          "captures": {
+            "1": { "name": "support.function.hydrav" },
+            "2": { "name": "punctuation.definition.parameters.begin.hydrav" }
+          }
+        }
+      ]
+    },
+    "control": {
+      "patterns": [
+        {
+          "name": "keyword.control.hydrav",
+          "match": "\\b(if not so|if so|if not|end if|end repeat|end conloop|end make|end try|repeat with|repeat|conloop|make|give back|try|catch|stop|skip)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.word.hydrav",
+          "match": "\\b(is not equal to|is equal to|is bigger than|is smaller than|is at least|is at most|and also|or else|divided by|remainder of|joined with|plus|minus|multiply|not)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "keyword.other.hydrav", "match": "\\b(show|ask|use|call|set|fail|at)\\b" },
+        { "name": "keyword.other.hydrav", "match": "\\b(to|from|step|with|as)\\b" },
+        { "name": "punctuation.separator.hydrav", "match": "[(),.]" }
+      ]
+    },
+    "invalid": {
+      "patterns": [
+        {
+          "name": "invalid.illegal.bare-number.hydrav",
+          "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.hv linguist-language=Ruby
+*.hv linguist-detectable=true
+*.png binary
+*.ico binary

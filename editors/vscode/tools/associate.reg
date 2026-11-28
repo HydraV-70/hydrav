@@ -1,0 +1,14 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\.hv]
+@="Hydrav.Source"
+"Content Type"="text/x-hydrav"
+
+[HKEY_CURRENT_USER\Software\Classes\Hydrav.Source]
+@="Hydrav Source File"
+
+[HKEY_CURRENT_USER\Software\Classes\Hydrav.Source\DefaultIcon]
+@="C:\\dev\\hydrav\\assets\\hydrav.ico"
+
+[HKEY_CURRENT_USER\Software\Classes\Hydrav.Source\shell\open\command]
+@="\"C:\\dev\\hydrav\\target\\release\\hydrav.exe\" run \"%1\""

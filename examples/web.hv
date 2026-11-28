@@ -1,0 +1,3 @@
+use js(lodash) as _
+show call _.chunk(list(numb(1), numb(2), numb(3), numb(4)), numb(2))
+show call _.sum(list(numb(1), numb(2), numb(3)))

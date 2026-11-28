@@ -1,0 +1,37 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node / VS Code extension
+node_modules/
+*.vsix
+editors/vscode/dist/
+
+# mdBook output
+/docs/book/
+
+# WASM build output
+/playground/pkg/
+/target-wasm/
+
+# Python
+__pycache__/
+*.pyc
+
+# files created by running the examples
+todos.txt
+data.csv
+nums.txt
+notes.txt
+article.txt
+config.json
+out.txt
+app.log
+/site/
+photo_small.jpg
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

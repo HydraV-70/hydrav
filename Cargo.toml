@@ -1,0 +1,39 @@
+[package]
+name = "hydrav"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Hydrav - simple English programming with Rust, Python and JS ecosystems"
+
+[lib]
+name = "hydrav"
+path = "src/lib.rs"
+
+
+crate-type = ["cdylib", "rlib"]
+
+
+[[bin]]
+name = "hydrav"
+path = "src/main.rs"
+
+[features]
+default = []
+python = []
+node = []
+regex = ["dep:regex"]
+serial = ["dep:serialport"]
+full = ["python", "node", "regex", "serial"]
+
+[dependencies]
+regex = { version = "1", optional = true }
+serialport = { version = "4", optional = true }
+# add more crates here, then wrap them in src/native.rs:
+# ureq = { version = "2", optional = true, default-features = false }
+# nalgebra = { version = "0.33", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

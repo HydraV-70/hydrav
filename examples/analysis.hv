@@ -1,0 +1,7 @@
+use python(numpy) as np
+use convert
+
+let(a) list(list(numb(3), numb(1)), list(numb(1), numb(2)))
+let(b) list(numb(9), numb(8))
+show text(solution: ) joined with call convert.text(call np.linalg.solve(let(a), let(b)))
+show text(det: ) joined with call convert.text(call np.linalg.det(let(a)))

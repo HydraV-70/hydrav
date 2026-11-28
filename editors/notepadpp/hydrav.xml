@@ -1,0 +1,22 @@
+<NotepadPlus>
+  <UserLang name="Hydrav" ext="hv" udlVersion="2.1">
+    <Settings><Global caseIgnored="no" allowFoldOfComments="no" foldCompact="no" forcePureLC="0" decimalSeparator="0"/>
+      <Prefix Keywords1="no" Keywords2="no" Keywords3="no" Keywords4="no" Keywords5="no" Keywords6="no" Keywords7="no" Keywords8="no"/></Settings>
+    <KeywordLists>
+      <Keywords name="Comments">00// 01 02 03 04</Keywords>
+      <Keywords name="Numbers, prefix1"></Keywords>
+      <Keywords name="Operators1">( ) , .</Keywords>
+      <Keywords name="Folders in code1, open">if so repeat conloop make try</Keywords>
+      <Keywords name="Folders in code1, close">end if end repeat end conloop end make end try</Keywords>
+      <Keywords name="Keywords1">if so if not if not so end if repeat repeat with end repeat conloop end conloop make end make give back try catch end try stop skip</Keywords>
+      <Keywords name="Keywords2">show ask use call set fail let numb text tru fal nul list map at to from step with as</Keywords>
+      <Keywords name="Keywords3">plus minus multiply divided by remainder of joined with is equal to is not equal to is bigger than is smaller than is at least is at most and also or else not</Keywords>
+    </KeywordLists>
+    <Styles>
+      <WordsStyle name="KEYWORDS1" fgColor="C586C0" bgColor="FFFFFF" fontStyle="1"/>
+      <WordsStyle name="KEYWORDS2" fgColor="569CD6" bgColor="FFFFFF" fontStyle="0"/>
+      <WordsStyle name="KEYWORDS3" fgColor="DCDCAA" bgColor="FFFFFF" fontStyle="0"/>
+      <WordsStyle name="COMMENTS" fgColor="6A9955" bgColor="FFFFFF" fontStyle="0"/>
+    </Styles>
+  </UserLang>
+</NotepadPlus>

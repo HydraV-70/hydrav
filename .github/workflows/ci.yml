@@ -1,0 +1,52 @@
+
+### `.github/workflows/ci.yml`
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: format
+        run: cargo fmt --all -- --check
+        continue-on-error: true
+
+      - name: clippy
+        run: cargo clippy --all-targets
+        continue-on-error: true
+
+      - name: tests
+        run: cargo test --all --verbose
+
+      - name: build
+        run: cargo build --release
+
+      - name: run the examples that need no libraries
+        shell: bash
+        run: |
+          ./target/release/hydrav check examples/tour.hv
+          ./target/release/hydrav run examples/hello.hv
+          ./target/release/hydrav run examples/pid_sim.hv
+          ./target/release/hydrav run examples/units.hv <<< $'12\nkm\nmi'
+
+      - name: build with the regex native module
+        run: cargo build --release --features regex

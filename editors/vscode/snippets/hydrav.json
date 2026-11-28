@@ -1,0 +1,26 @@
+{
+  "variable": { "prefix": "let", "body": ["let(${1:x}) ${2:numb(0)}"], "description": "create a variable" },
+  "show": { "prefix": "show", "body": ["show ${1:text(hello)}"] },
+  "ask": { "prefix": "ask", "body": ["let(${1:answer}) ask text(${2:question? })"] },
+  "if": {
+    "prefix": "if",
+    "body": ["if so ${1:let(x) is bigger than numb(0)}", "\t$0", "if not", "\t", "end if"]
+  },
+  "repeat": { "prefix": "repeat", "body": ["repeat ${1:numb(3)}", "\t$0", "end repeat"] },
+  "repeat with": {
+    "prefix": "for",
+    "body": ["repeat with let(${1:i}) from ${2:numb(1)} to ${3:numb(10)}", "\t$0", "end repeat"]
+  },
+  "conloop": { "prefix": "conloop", "body": ["conloop ${1:let(x) is smaller than numb(10)}", "\t$0", "end conloop"] },
+  "make": {
+    "prefix": "make",
+    "body": ["make ${1:name} with let(${2:a})", "\t$0", "\tgive back ${3:nul()}", "end make"]
+  },
+  "try": { "prefix": "try", "body": ["try", "\t$0", "catch let(err)", "\tshow let(err)", "end try"] },
+  "use python": { "prefix": "py", "body": ["use python(${1:numpy}) as ${2:np}"] },
+  "use js": { "prefix": "js", "body": ["use js(${1:lodash}) as ${2:_}"] },
+  "program": {
+    "prefix": "main",
+    "body": ["// ${1:what this program does}", "use math", "use convert", "", "$0"]
+  }
+}

@@ -1,0 +1,52 @@
+name: Bug report
+description: Hydrav did something wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. Small reproducible examples get fixed fastest."
+  - type: textarea
+    id: code
+    attributes:
+      label: The .hv code
+      description: Smallest program that shows the problem
+      render: text
+      placeholder: |
+        let(x) numb(1)
+        show let(x) plus numb(1)
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What happened, and what you expected
+      placeholder: "printed 1, expected 2"
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Full error output
+      description: Paste the whole `hydrav error:` block including the caret line
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: hydrav version
+      placeholder: "0.2.0  (run: hydrav version)"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and how you built it
+      placeholder: "Windows 11, cargo build --release --features full"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part
+      options: [core language, standard library, python bridge, js bridge, native rust module, editor extension, docs]
+    validations:
+      required: true

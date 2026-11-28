@@ -1,0 +1,9 @@
+[book]
+title = "Hydrav"
+authors = ["Binyam"]
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "navy"
+git-repository-url = "https://github.com/HydraV-70/hydrav"
