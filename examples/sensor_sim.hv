@@ -1,0 +1,27 @@
+// sensor_sim.hv - two independent workers feeding one channel
+use task
+use convert
+use text
+
+make sensor with let(ch), let(label), let(count)
+    repeat with let(i) from numb(1) to let(count)
+        call task.send(let(ch), let(label) joined with text(-) joined with call convert.text(let(i)))
+    end repeat
+end make
+
+let(ch) call task.channel()
+let(a) call task.spawn(text(sensor), list(let(ch), text(temp), numb(3)))
+let(b) call task.spawn(text(sensor), list(let(ch), text(press), numb(3)))
+
+call task.join(let(a))
+call task.join(let(b))
+call task.close(let(ch))
+
+show text(queued: ) joined with call convert.text(call task.len(let(ch)))
+conloop tru(y)
+    let(v) call task.recv(let(ch))
+    if so call convert.is_nul(let(v))
+        stop
+    end if
+    show let(v)
+end conloop

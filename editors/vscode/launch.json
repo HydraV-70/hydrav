@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "hydrav",
+      "request": "launch",
+      "name": "Debug Hydrav file",
+      "program": "${file}"
+    }
+  ]
+}

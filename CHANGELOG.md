@@ -3,6 +3,37 @@
 All notable changes to Hydrav. Format follows Keep a Changelog;
 versioning follows SemVer with the stability rule in SPEC.md §10.
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- **AOT compilation**: `hydrav compile app.hv` → native binary via a Rust transpiler
+- **WebAssembly**: `hydrav compile app.hv --target wasm`, plus a browser playground
+  (`playground/`) exposing run / check / format
+- **Cranelift fast path**: `hydrav compile --fast` uses rustc's Cranelift backend
+- **Debugger (DAP)**: `hydrav-dap` — breakpoints, step over/in/out, variables, call stack
+- **Language server**: `hydrav-lsp` — diagnostics, hover, completion, go-to-definition, formatting
+- **Concurrency**: `task` module — `channel`, `spawn`, `send`, `recv`, `try_recv`, `close`,
+  `join`, `len`, `is_closed`. Workers share no mutable state; values cross as snapshots.
+- **Symbolic aliases**: `+ * % == != > < >= <= && ||` alongside the English words
+- **Formatter**: `hydrav fmt [--style english|symbolic] [--write]`
+- **Package manager**: `hydrav add python:numpy` / `hydrav remove`, writes `hydrav.lock`
+- **Terminal colour**: `hydrav highlight app.hv`
+- `sys.modules` lists available libraries
+
+### Changed
+- Core is **zero-dependency** again; LSP and DAP are optional (`--features lsp,debug`)
+- `hydrav-lsp` and `hydrav-dap` now require `--features full` (or their own feature)
+
+### Fixed
+- `fmt --style symbolic` no longer emits operators the lexer cannot read back
+- Time and thread usage is guarded for `wasm32` targets
+
+### Known limitations
+- `task.spawn` is interpreter-only (not available in AOT binaries or WASM)
+- `hydrav add rust:<crate>` is not wired; edit `Cargo.toml` manually
+- Error columns are offset when the source uses symbolic operators
+- Worker stdout may interleave; channel ordering between workers is not deterministic
+
 ## [Unreleased]
 ### Added
 - `hydrav highlight` — ANSI colouring in any terminal

@@ -34,7 +34,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }} --features python,node,regex
+        run: cargo build --release --target ${{ matrix.target }} --features full
 
       - name: Show workspace
         shell: bash

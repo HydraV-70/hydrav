@@ -20,6 +20,7 @@ pub struct Interp {
     pub script_args: Vec<String>,
     pub base_dir: PathBuf,
     pub max_steps: u64,
+    pub debug: Option<std::rc::Rc<crate::debug::Hook>>,
     steps: u64,
     depth: usize,
     stack: Vec<String>,
@@ -50,6 +51,7 @@ impl Interp {
             base_dir: PathBuf::from("."),
             max_steps: 0, steps: 0, depth: 0,
             stack: Vec::new(), loaded: BTreeMap::new(),
+            debug: None,
         }
     }
     pub fn run(&mut self, program: &[Stmt]) -> Result<(), Error> {
@@ -71,6 +73,9 @@ impl Interp {
             return Err(Error::new("this program ran for too many steps", s.span)
                 .with_hint("a conloop may never end - check its condition"));
         }
+                let hook = self.debug.clone();
+        if let Some(h) = hook { h.on_stmt(s.span, &self.stack, env); }
+        
         let span = s.span;
         match &s.kind {
             StmtKind::Let { name, value } => {
@@ -162,6 +167,7 @@ impl Interp {
                     name: name.clone(), params: params.clone(), body: body.clone(), env: env.clone(),
                 }));
                 env.borrow_mut().define(name, f);
+                crate::task::register_function(name, params, body);
             }
             StmtKind::GiveBack(e) => {
                 return Ok(Flow::Return(match e { Some(e) => self.eval(e, env)?, None => Value::Nothing }));
@@ -239,6 +245,15 @@ impl Interp {
         self.loaded.insert(canon, module.clone());
         self.modules.insert(name, module.clone());
         Ok(module)
+    }
+
+        /// Call a function by name with already-evaluated arguments.
+    pub fn call_named(&mut self, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+        let g = self.globals.clone();
+        let callee = g.borrow().get(name).ok_or_else(|| {
+            Error::new(format!("I do not know a function named `{}`", name), Span::new(0, 0))
+        })?;
+        self.call(callee, args, Span::new(0, 0))
     }
 
     pub fn eval(&mut self, e: &Expr, env: &EnvRef) -> Result<Value, Error> {

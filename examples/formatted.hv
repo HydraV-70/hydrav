@@ -1,0 +1,9 @@
+// formatted.hv — run: hydrav fmt examples/formatted.hv
+if so     tru(y)
+show   numb(1)
+show   numb(2) plus numb(3)
+if not so fal(n)
+show text(no)
+if not
+show text(else)
+end if

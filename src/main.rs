@@ -6,7 +6,12 @@ use hydrav::{bridge, check, diagnostics, interp::Interp, load_manifest, parser, 
 
 const HELP: &str = "\
 Hydrav - programming in simple English
-
+  
+  hydrav compile <file.hv> [--out name] [--target wasm] [--fast] [--debug]
+  hydrav compile <file.hv> [--out name] [--debug]  compile to a native binary
+  hydrav fmt <file.hv> [--style english|symbolic|mixed]  format a file
+  hydrav add <runtime>:<pkg> [<runtime>:<pkg> ...]       install + record
+  hydrav remove <runtime>:<pkg>                          uninstall + unrecord
   hydrav run <file.hv> [flags]     run a program
   hydrav <file.hv>                 same as run
   hydrav check <file.hv>           find mistakes without running
@@ -31,6 +36,45 @@ fn real_main() -> i32 {
     let cmd = args[0].as_str();
     let rest = &args[1..];
     match cmd {
+                "fmt" => {
+            let mut file: Option<String> = None;
+            let mut style = hydrav::formatter::Style::English;
+            let mut write_back = false;
+            let mut i = 0;
+            while i < rest.len() {
+                match rest[i].as_str() {
+                    "--style" if i + 1 < rest.len() => {
+                        style = hydrav::formatter::Style::parse(&rest[i + 1]).unwrap_or_else(|| {
+                            eprintln!("style must be english, symbolic or mixed");
+                            std::process::exit(1);
+                        });
+                        i += 1;
+                    }
+                    "--write" | "-w" => write_back = true,
+                    other => if file.is_none() { file = Some(other.to_string()); },
+                }
+                i += 1;
+            }
+            let file = match file { Some(f) => f, None => { eprintln!("which .hv file?"); return 1; } };
+            let src = match std::fs::read_to_string(&file) {
+                Ok(s) => s, Err(e) => { eprintln!("hydrav error: {}", e); return 1; }
+            };
+            match hydrav::formatter::format(&src, style) {
+                Ok(out) => {
+                    if write_back {
+                        if let Err(e) = std::fs::write(&file, &out) {
+                            eprintln!("hydrav error: {}", e); return 1;
+                        }
+                        println!("formatted {}", file);
+                    } else {
+                        print!("{}", out);
+                    }
+                    0
+                }
+                Err(e) => { eprint!("{}", hydrav::diagnostics::render(&e, &file, &src)); 1 }
+            }
+        }
+        "add" | "remove" => hydrav::add::run(&args),
         "help" | "--help" | "-h" => { print!("{}", HELP); 0 }
         "version" | "--version" | "-V" => { println!("hydrav {}", env!("CARGO_PKG_VERSION")); 0 }
         "repl" => repl::run(),
@@ -52,7 +96,45 @@ fn real_main() -> i32 {
             }
         }
         // ↑↑↑ end of new arm ↑↑↑
+        "compile" => {
+            let mut file: Option<String> = None;
+            let mut out: Option<String> = None;
+            let mut release = true;
+            let mut target_wasm = false;
+            let mut fast = false;
+            let mut i = 0;
+            while i < rest.len() {
+                match rest[i].as_str() {
+                    "--out" | "-o" => { if i + 1 < rest.len() { out = Some(rest[i + 1].clone()); i += 1; } }
+                    "--debug" => release = false,
+                    "--fast" => fast = true,
+                    "--target" => { if i + 1 < rest.len() { target_wasm = rest[i + 1] == "wasm"; i += 1; } }
+                    other => if file.is_none() { file = Some(other.to_string()); },
+                }
+                i += 1;
+            }
+            let file = match file { Some(f) => f, None => { eprintln!("which .hv file?"); return 1; } };
+            let hv = std::path::PathBuf::from(&file);
+            let stem = hv.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "app".into());
 
+            let result = if target_wasm {
+                let dir = std::path::PathBuf::from(out.clone().unwrap_or_else(|| format!("{}_wasm", stem)));
+                hydrav::compile::compile_wasm(&hv, &dir)
+            } else {
+                let default_out = if cfg!(windows) { format!("{}.exe", stem) } else { stem.clone() };
+                let out_path = std::path::PathBuf::from(out.clone().unwrap_or(default_out));
+                hydrav::compile::compile(&hv, &out_path, release, fast)
+            };
+
+            match result {
+                Ok(p) => { println!("compiled -> {}", p.display()); 0 }
+                Err(e) => {
+                    let src = std::fs::read_to_string(&file).unwrap_or_default();
+                    eprint!("{}", hydrav::diagnostics::render(&e, &file, &src));
+                    1
+                }
+            }
+        }
         other if other.ends_with(".hv") => run_cmd(&args, false, false),
         other => { eprintln!("I do not know the command `{}`\n\n{}", other, HELP); 1 }
     }

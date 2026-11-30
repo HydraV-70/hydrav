@@ -1,8 +1,12 @@
 //! Hydrav - simple English programming with Rust, Python and JS ecosystems.
+pub mod add;
 pub mod ast;
 pub mod bridge;
 pub mod check;
+pub mod desugar;
 pub mod diagnostics;
+pub mod formatter;
+pub mod highlight;
 pub mod interp;
 pub mod lexer;
 pub mod native;
@@ -10,7 +14,13 @@ pub mod parser;
 pub mod repl;
 pub mod stdlib;
 pub mod value;
-pub mod highlight;
+pub mod codegen;
+pub mod compile;
+pub mod rt;
+pub mod task;
+pub mod debug;
+
+
 
 
 use std::cell::RefCell;

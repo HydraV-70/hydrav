@@ -3,6 +3,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
+#[allow(unused_imports)]
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::diagnostics::{Error, Span};
@@ -67,14 +68,19 @@ fn next_u64() -> u64 {
 fn next_f64() -> f64 { (next_u64() >> 11) as f64 / ((1u64 << 53) as f64) }
 
 pub fn module_names() -> Vec<String> {
-    ["convert", "file", "json", "list", "map", "math", "random", "sys", "text", "time"]
+    ["convert", "file", "json", "list", "map", "math", "random", "sys", "task", "text", "time"]
         .iter().map(|s| s.to_string()).collect()
+}
+fn epoch_nanos() -> u64 {
+    #[cfg(not(target_arch = "wasm32"))]
+    { SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(12345) }
+    #[cfg(target_arch = "wasm32")]
+    { 0x9E37_79B9_7F4A_7C15 }
 }
 
 pub fn builtin_modules() -> BTreeMap<String, Value> {
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(12345);
-    RNG.store(nanos | 1, Ordering::Relaxed);
-    let mut o = BTreeMap::new();
+    RNG.store(epoch_nanos() | 1, Ordering::Relaxed);
+    let mut o: BTreeMap<String, Value> = BTreeMap::new();
     o.insert("math".to_string(), math());
     o.insert("text".to_string(), text());
     o.insert("list".to_string(), list());
@@ -84,6 +90,7 @@ pub fn builtin_modules() -> BTreeMap<String, Value> {
     o.insert("file".to_string(), file());
     o.insert("random".to_string(), random());
     o.insert("sys".to_string(), sys());
+    o.insert("task".to_string(), task());
     o.insert("json".to_string(), json());
     o
 }
@@ -421,8 +428,11 @@ fn convert() -> Value {
 }
 
 fn now_secs() -> f64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
-}
+    #[cfg(not(target_arch = "wasm32"))]
+    { SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0) }
+    #[cfg(target_arch = "wasm32")]
+    { 0.0 }
+}    
 
 fn time() -> Value {
     let mut b = Builder::new("time");
@@ -433,6 +443,8 @@ fn time() -> Value {
         if ms < 0.0 || !ms.is_finite() {
             return Err(Error::new("time.sleep needs a positive numb of milliseconds", s));
         }
+        let _ = ms;
+        #[cfg(not(target_arch = "wasm32"))]
         std::thread::sleep(std::time::Duration::from_millis(ms as u64));
         Ok(Value::Nothing)
     });
@@ -730,3 +742,54 @@ fn jdump(v: &Value, pretty: bool, depth: usize, out: &mut String, s: Span) -> Re
     }
     Ok(())
 }
+
+fn chan_id(a: &[Value], i: usize, s: Span) -> Result<u64, Error> {
+    let n = num(a, i, "a channel", s)?;
+    if n < 0.0 || n.fract() != 0.0 || !n.is_finite() {
+        return Err(Error::new("a channel is a whole numb from call task.channel()", s));
+    }
+    Ok(n as u64)
+}
+
+fn task() -> Value {
+    let mut b = Builder::new("task");
+    b.add("channel", A0, |_a, _s| Ok(Value::Num(crate::task::channel() as f64)));
+    b.add("send", A2, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        crate::task::send(id, arg(a, 1, s)?).map_err(|e| Error::new(e, s))?;
+        Ok(Value::Nothing)
+    });
+    b.add("recv", A1, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        crate::task::recv(id).map_err(|e| Error::new(e, s))
+    });
+    b.add("try_recv", A1, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        crate::task::try_recv(id).map_err(|e| Error::new(e, s))
+    });
+    b.add("close", A1, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        crate::task::close(id);
+        Ok(Value::Nothing)
+    });
+    b.add("is_closed", A1, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        Ok(Value::Bool(crate::task::is_closed(id)))
+    });
+    b.add("len", A1, |a, s| {
+        let id = chan_id(a, 0, s)?;
+        Ok(Value::Num(crate::task::len(id) as f64))
+    });
+    b.add("spawn", A2, |a, s| {
+        let name = txt(a, 0, "task.spawn", s)?;
+        let args = lst(a, 1, "task.spawn", s)?;
+        let vals: Vec<Value> = args.borrow().clone();
+        let id = crate::task::spawn(&name, &vals).map_err(|e| Error::new(e, s))?;
+        Ok(Value::Num(id as f64))
+    });
+       b.add("join", A1, |a, s| {
+        let id = num(a, 0, "task.join", s)? as u64;
+        Ok(Value::Bool(crate::task::join(id).map_err(|e| Error::new(e, s))?))
+    });
+    b.build()
+} 

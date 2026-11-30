@@ -236,5 +236,29 @@ let(m) call json.parse(text({"name": "Ada", "age": 36}))
 show let(m) at text(name)
 show call json.stringify(let(m), tru(y))
 ```
+## task
+
+Concurrency: channels and isolated workers. Workers share no mutable state.
+
+| Function | Args | Returns |
+|---|---|---|
+| `channel` | — | numb handle |
+| `send` | channel, value | `nul()` (errors if closed) |
+| `recv` | channel | value; blocks; `nul()` when closed and empty |
+| `try_recv` | channel | value or `nul()` immediately |
+| `close` | channel | `nul()` |
+| `is_closed` | channel | bool |
+| `len` | channel | numb queued |
+| `spawn` | function name (text), args (list) | worker handle |
+| `join` | worker handle | bool (finished cleanly) |
+
+```
+use task
+let(ch) call task.channel()
+call task.send(let(ch), numb(1))
+show call task.recv(let(ch))
+```
+
+`spawn` is interpreter-only — not available in AOT binaries or WASM.
 
 Functions and libraries cannot be serialised; non-finite numbers become `null`.

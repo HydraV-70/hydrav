@@ -1,36 +1,45 @@
 [package]
 name = "hydrav"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
-description = "Hydrav - simple English programming with Rust, Python and JS ecosystems"
+description = "Hydrav - programming in simple English"
 
 [lib]
 name = "hydrav"
 path = "src/lib.rs"
 
-
-crate-type = ["cdylib", "rlib"]
-
-
 [[bin]]
 name = "hydrav"
 path = "src/main.rs"
 
+[[bin]]
+name = "hydrav-lsp"
+path = "src/bin/lsp.rs"
+required-features = ["lsp"]
+
+[[bin]]
+name = "hydrav-dap"
+path = "src/bin/dap.rs"
+required-features = ["debug"]
+
 [features]
 default = []
+lsp = ["dep:lsp-server", "dep:lsp-types", "dep:serde", "dep:serde_json"]
 python = []
 node = []
 regex = ["dep:regex"]
 serial = ["dep:serialport"]
-full = ["python", "node", "regex", "serial"]
+full = ["lsp", "debug", "python", "node", "regex"]
+debug = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
+lsp-server = { version = "0.7", optional = true }
+lsp-types = { version = "0.95", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
 regex = { version = "1", optional = true }
 serialport = { version = "4", optional = true }
-# add more crates here, then wrap them in src/native.rs:
-# ureq = { version = "2", optional = true, default-features = false }
-# nalgebra = { version = "0.33", optional = true }
 
 [profile.release]
 opt-level = 3

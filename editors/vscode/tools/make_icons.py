@@ -288,6 +288,7 @@ def write_ico(path, frames):
 
 
 def main():
+    os.chdir(_repo_root())
     for d in OUT:
         os.makedirs(d, exist_ok=True)
     big = render(512)
@@ -303,6 +304,14 @@ def main():
         write_png(os.path.join(d, "hv-light.png"), shrink(big, 128))
     write_ico(os.path.join("assets", "hydrav.ico"), [(s, pngs[s]) for s in (16, 32, 48, 256)])
     print("icons written to assets/ and editors/vscode/icons/")
+
+def _repo_root():
+    p = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(8):
+        if os.path.isfile(os.path.join(p, "Cargo.toml")):
+            return p
+        p = os.path.dirname(p)
+    raise SystemExit("Cargo.toml not found above this script — is it inside the hydrav repo?")
 
 
 if __name__ == "__main__":

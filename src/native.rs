@@ -15,11 +15,13 @@ fn native(name: &str, arity: Arity,
 }
 
 pub fn names() -> Vec<&'static str> {
+    #[allow(unused_mut)]
     let mut v = Vec::new();
     #[cfg(feature = "regex")] { v.push("regex"); }
     #[cfg(feature = "serial")] { v.push("serial"); }
     v
 }
+
 
 pub fn module(name: &str) -> Option<Value> {
     match name {

@@ -1,0 +1,7 @@
+// symbolic.hv — the same Hydrav, with symbols
+let(x) numb(2)
+let(y) numb(3)
+show let(x) + let(y) * numb(4)           // 14
+show (let(x) + let(y)) * numb(4)         // 20
+show let(x) == numb(2) && let(y) != numb(0)
+show let(x) >= numb(2) || let(y) <= numb(1)

@@ -63,6 +63,8 @@ fn keyword(w: &str) -> Option<Tok> {
 }
 
 pub fn lex(src: &str) -> Result<Vec<Token>, Error> {
+    let src = crate::desugar::desugar(src);
+    let src = src.as_str();
     let b = src.as_bytes();
     let mut i = 0usize;
     let mut depth = 0i32;

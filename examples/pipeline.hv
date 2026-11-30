@@ -1,0 +1,24 @@
+// pipeline.hv - a worker produces squares, the main loop consumes them
+use task
+use convert
+
+make producer with let(ch), let(n)
+    repeat with let(i) from numb(1) to let(n)
+        call task.send(let(ch), let(i) multiply let(i))
+    end repeat
+    call task.close(let(ch))
+end make
+
+let(ch) call task.channel()
+let(w) call task.spawn(text(producer), list(let(ch), numb(5)))
+
+conloop tru(y)
+    let(v) call task.recv(let(ch))
+    if so call convert.is_nul(let(v))
+        stop
+    end if
+    show let(v)
+end conloop
+
+call task.join(let(w))
+show text(done)

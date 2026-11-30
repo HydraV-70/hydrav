@@ -1,14 +1,15 @@
 {
-  "name": "hydrav",
-  "displayName": "Hydrav Language",
-  "description": "Syntax highlighting, snippets, bracket folding and file icons for Hydrav (.hv)",
-  "version": "0.2.0",
+  "name": "hydrav-language-support",
+  "displayName": "Hydrav Language Support",
+  "description": "Syntax, LSP, snippets and language server and debugger",
+  "version": "0.3.0",
   "publisher": "HydraV-70",
   "license": "MIT",
   "icon": "icons/logo.png",
   "engines": { "vscode": "^1.87.0" },
-  "categories": ["Programming Languages", "Snippets"],
-  "keywords": ["hydrav", "hv", "english", "simple", "programming language"],
+  "categories": ["Programming Languages", "Debuggers", "Snippets"],
+  "main": "./out/extension.js",
+  "activationEvents": ["onLanguage:hydrav", "onDebug"],
   "repository": { "type": "git", "url": "https://github.com/HydraV-70/hydrav" },
   "contributes": {
     "languages": [
@@ -17,10 +18,7 @@
         "aliases": ["Hydrav", "hydrav", "hv"],
         "extensions": [".hv"],
         "configuration": "./language-configuration.json",
-        "icon": {
-          "light": "./icons/hv-light.png",
-          "dark": "./icons/hv-dark.png"
-        }
+        "icon": { "light": "./icons/hv-light.png", "dark": "./icons/hv-dark.png" }
       }
     ],
     "grammars": [
@@ -32,6 +30,63 @@
     ],
     "snippets": [
       { "language": "hydrav", "path": "./snippets/hydrav.json" }
-    ]
+    ],
+    "breakpoints": [
+      { "language": "hydrav" }
+    ],
+    "debuggers": [
+      {
+        "type": "hydrav",
+        "label": "Hydrav Debug",
+        "languages": ["hydrav"],
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to the .hv file to debug",
+                "default": "${file}"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "hydrav",
+            "request": "launch",
+            "name": "Debug Hydrav file",
+            "program": "${file}"
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Hydrav",
+      "properties": {
+        "hydrav.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to hydrav-lsp. Empty = auto-detect from the workspace target/release folder."
+        },
+        "hydrav.dapPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to hydrav-dap. Empty = auto-detect from the workspace target/release folder."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.87.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
   }
 }

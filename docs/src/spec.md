@@ -119,3 +119,22 @@ gated by `hydrav.json` or `--allow`.
 
 `0.x`: syntax frozen, library may grow. `1.0`: full stability contract.
 Breaking changes would ship behind an edition marker, never silently.
+
+## 14. Additions in 0.3 (backward compatible)
+
+### 14.1 Symbolic operator aliases
+The following are lexically equivalent to their English forms, outside `text(...)`,
+`numb(...)`, and comments:
+
+`+` ≡ `plus` · `*` ≡ `multiply` · `%` ≡ `remainder of` ·
+`==` ≡ `is equal to` · `!=` ≡ `is not equal to` · `>` ≡ `is bigger than` ·
+`<` ≡ `is smaller than` · `>=` ≡ `is at least` · `<=` ≡ `is at most` ·
+`&&` ≡ `and also` · `||` ≡ `or else`
+
+`minus`, `divided by` and `joined with` have **no** symbolic form (unary-sign and
+comment ambiguity).
+
+### 14.2 Concurrency
+The `task` module provides channels (numeric handles) and isolated workers.
+Values cross channels as deep snapshots; no mutable state is shared. Worker
+interleaving is unspecified; per-channel order is FIFO.

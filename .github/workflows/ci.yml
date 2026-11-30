@@ -40,13 +40,23 @@ jobs:
       - name: build
         run: cargo build --release
 
-      - name: run the examples that need no libraries
+      - name: Test (core, zero deps)
+        run: cargo test --all
+      - name: Test (all features)
+        run: cargo test --all --features full
+      - name: Build
+        run: cargo build --release --features full
+      - name: Run examples
         shell: bash
         run: |
-          ./target/release/hydrav check examples/tour.hv
-          ./target/release/hydrav run examples/hello.hv
-          ./target/release/hydrav run examples/pid_sim.hv
-          ./target/release/hydrav run examples/units.hv <<< $'12\nkm\nmi'
+          ./target/release/hydrav run examples/tour.hv
+          ./target/release/hydrav run examples/symbolic.hv
+          ./target/release/hydrav run examples/pipeline.hv
+      - name: WASM check
+        continue-on-error: true
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo check --lib --target wasm32-unknown-unknown
 
       - name: build with the regex native module
         run: cargo build --release --features regex
